@@ -9,6 +9,12 @@ TINY_SPACE = {
 WEAK_SPACE = {"elasticnet": [{"alpha": 1.0, "l1_ratio": 1.0}]}
 
 
+@pytest.fixture(autouse=True)
+def no_github_summary(monkeypatch):
+    """Keep the tests' small sweeps out of the CI run summary; only real runs belong there."""
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+
+
 @pytest.fixture
 def tracking(tmp_path):
     """Isolated MLflow backend (SQLite) and artifact folder for one test."""
