@@ -47,13 +47,14 @@ def test_sweep_registry_and_promotion(tracking):
 
     champion = client.get_model_version_by_alias(tracking["model_name"], "champion")
     challenger = client.get_model_version_by_alias(tracking["model_name"], "challenger")
-    assert champion.version == "1" and challenger.version == "2"
+    # MLflow may return version numbers as int or str, so compare as strings
+    assert str(champion.version) == "1" and str(challenger.version) == "2"
     assert challenger.tags["gate_decision"] == "challenger"
     assert "FAIL" in challenger.tags["gate_reasons"]
 
     # ---- loading by alias returns version 1 and predicts ----
     version, model = load_champion(tracking["model_name"], tracking["tracking_uri"])
-    assert version.version == "1"
+    assert str(version.version) == "1"
     from src.data import load_data, split_data
     _, _, (X_test, _) = split_data(load_data())
     assert model.predict(X_test.head(4)).shape == (4,)
