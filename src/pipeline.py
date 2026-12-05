@@ -108,7 +108,7 @@ def run_pipeline(families=None, search_space=None, model_name=MODEL_NAME,
         parent_id = parent.info.run_id
         mlflow.set_tags({"stage": "sweep", "git_commit": git_commit(), "dataset_digest": digest,
                          "trigger": os.getenv("GITHUB_EVENT_NAME", "local")})
-        mlflow.log_input(mlflow.data.from_pandas(df, name="wine-quality-red-white", targets="quality"),
+        mlflow.log_input(mlflow.data.from_pandas(df.astype({'quality': 'float64'}), name="wine-quality-red-white", targets="quality"),
                          context="training")
         mlflow.log_params({"families": ",".join(space), "n_candidates": sum(len(v) for v in space.values()),
                            "n_train": len(X_train), "n_val": len(X_val), "n_test": len(X_test),
