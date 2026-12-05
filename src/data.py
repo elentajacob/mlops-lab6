@@ -18,8 +18,8 @@ RANDOM_STATE = 42
 def load_data(data_dir=DATA_DIR):
     """Return one DataFrame of 6497 wines with an `is_red` column added."""
     data_dir = Path(data_dir)
-    red = pd.read_csv(data_dir / "winequality-red.csv", sep=";")
-    white = pd.read_csv(data_dir / "winequality-white.csv", sep=";")
+    red = pd.read_csv(data_dir / "winequality-red.csv", sep=None, engine="python")
+    white = pd.read_csv(data_dir / "winequality-white.csv", sep=None, engine="python")
     # floats, not ints: MLflow warns that integer columns cannot hold missing values
     red["is_red"] = 1.0
     white["is_red"] = 0.0
