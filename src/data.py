@@ -20,12 +20,15 @@ def load_data(data_dir=DATA_DIR):
     data_dir = Path(data_dir)
     red = pd.read_csv(data_dir / "winequality-red.csv", sep=None, engine="python")
     white = pd.read_csv(data_dir / "winequality-white.csv", sep=None, engine="python")
-    # floats, not ints: MLflow warns that integer columns cannot hold missing values
-    red["is_red"] = 1.0
-    white["is_red"] = 0.0
+    red["is_red"] = 1
+    white["is_red"] = 0
     df = pd.concat([red, white], ignore_index=True)
+    features = [c for c in df.columns if c != TARGET]
+    # All features as floats: some columns hold only whole numbers and would be read
+    # as integers, which MLflow warns cannot represent missing values at serving time.
+    df[features] = df[features].astype("float64")
     # put the target last so feature columns keep a stable order
-    return df[[c for c in df.columns if c != TARGET] + [TARGET]]
+    return df[features + [TARGET]]
 
 
 def feature_columns(df):
